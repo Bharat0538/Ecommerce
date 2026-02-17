@@ -1,0 +1,329 @@
+{
+  "info": {
+    "name": "Checkout Service API - Full Scenarios",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Integrated scenarios using user-service + cart-service + checkout-service. Covers happy path and negative cases (payment fail, inventory conflict, invalid cart)."
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.variables.set('trxId', 'trx-' + Date.now() + '-' + Math.floor(Math.random() * 100000));"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    { "key": "userBaseUrl", "value": "http://localhost:8081" },
+    { "key": "cartBaseUrl", "value": "http://localhost:8083" },
+    { "key": "checkoutBaseUrl", "value": "http://localhost:8084" },
+    { "key": "checkoutEmail", "value": "checkout.integration@example.com" },
+    { "key": "checkoutPassword", "value": "SecurePass123!" },
+    { "key": "checkoutAccessToken", "value": "" },
+    { "key": "sessionId", "value": "" },
+    { "key": "orderId", "value": "" },
+    { "key": "shippingAddressId", "value": "addr-ship-001" },
+    { "key": "billingAddressId", "value": "addr-bill-001" },
+    { "key": "shippingMethodId", "value": "STANDARD" },
+    { "key": "couponCode", "value": "SAVE10" },
+    { "key": "cartProductId", "value": "prod-checkout-tv-1" },
+    { "key": "cartSku", "value": "SKU-CHECKOUT-TV-1" },
+    { "key": "cartProductName", "value": "Checkout TV Model" },
+    { "key": "cartUnitPrice", "value": "799.99" }
+  ],
+  "item": [
+    {
+      "name": "01 Register Checkout User (User Service)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 201 or 409', function () { pm.expect([201,409]).to.include(pm.response.code); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Trx-Id", "value": "{{trxId}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{checkoutEmail}}\",\n  \"password\": \"{{checkoutPassword}}\",\n  \"firstName\": \"Checkout\",\n  \"lastName\": \"Tester\",\n  \"phoneNumber\": \"+12345678911\"\n}"
+        },
+        "url": "{{userBaseUrl}}/api/v1/users/auth/register"
+      }
+    },
+    {
+      "name": "02 Login Checkout User (User Service)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+              "const json = pm.response.json();",
+              "pm.environment.set('checkoutAccessToken', json.accessToken);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Trx-Id", "value": "{{trxId}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{checkoutEmail}}\",\n  \"password\": \"{{checkoutPassword}}\",\n  \"rememberMe\": false\n}"
+        },
+        "url": "{{userBaseUrl}}/api/v1/users/auth/login"
+      }
+    },
+    {
+      "name": "03 Clear Cart (Prep)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 204', function () { pm.response.to.have.status(204); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{checkoutAccessToken}}" },
+          { "key": "X-Trx-Id", "value": "{{trxId}}" }
+        ],
+        "url": "{{cartBaseUrl}}/api/v1/cart"
+      }
+    },
+
+    {
+      "name": "04 Initiate Checkout With Empty Cart (Invalid Cart Negative)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 400', function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{checkoutAccessToken}}" },
+          { "key": "X-Trx-Id", "value": "{{trxId}}" }
+        ],
+        "url": "{{checkoutBaseUrl}}/api/v1/checkout/initiate"
+      }
+    },
+
+    {
+      "name": "05 Add Item To Cart (Prep for Checkout)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{checkoutAccessToken}}" },
+          { "key": "X-Trx-Id", "value": "{{trxId}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"productId\": \"{{cartProductId}}\",\n  \"sku\": \"{{cartSku}}\",\n  \"productName\": \"{{cartProductName}}\",\n  \"quantity\": 1,\n  \"unitPrice\": {{cartUnitPrice}},\n  \"currency\": \"USD\"\n}"
+        },
+        "url": "{{cartBaseUrl}}/api/v1/cart/items"
+      }
+    },
+
+    {
+      "name": "06 Initiate Checkout (Happy)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+              "const json = pm.response.json();",
+              "pm.environment.set('sessionId', json.sessionId);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{checkoutAccessToken}}" },
+          { "key": "X-Trx-Id", "value": "{{trxId}}" }
+        ],
+        "url": "{{checkoutBaseUrl}}/api/v1/checkout/initiate"
+      }
+    },
+
+    {
+      "name": "07 Calculate Total (Happy)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Total exists', function () { pm.expect(pm.response.json().totalAmount).to.not.be.undefined; });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{checkoutAccessToken}}" },
+          { "key": "X-Trx-Id", "value": "{{trxId}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"shippingAddressId\": \"{{shippingAddressId}}\",\n  \"shippingMethodId\": \"{{shippingMethodId}}\",\n  \"couponCode\": \"{{couponCode}}\"\n}"
+        },
+        "url": "{{checkoutBaseUrl}}/api/v1/checkout/calculate"
+      }
+    },
+
+    {
+      "name": "08 Place Order (Payment Fail Negative)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 400', function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{checkoutAccessToken}}" },
+          { "key": "X-Trx-Id", "value": "{{trxId}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"shippingAddressId\": \"{{shippingAddressId}}\",\n  \"billingAddressId\": \"{{billingAddressId}}\",\n  \"sameAsShipping\": true,\n  \"shippingMethodId\": \"{{shippingMethodId}}\",\n  \"paymentMethod\": \"CREDIT_CARD\",\n  \"paymentDetails\": {\n    \"cardToken\": \"FAIL\",\n    \"saveCard\": false\n  },\n  \"couponCode\": \"{{couponCode}}\",\n  \"specialInstructions\": \"payment negative test\"\n}"
+        },
+        "url": "{{checkoutBaseUrl}}/api/v1/checkout/place-order"
+      }
+    },
+
+    {
+      "name": "09 Place Order (Inventory Conflict Negative)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 409', function () { pm.response.to.have.status(409); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{checkoutAccessToken}}" },
+          { "key": "X-Trx-Id", "value": "{{trxId}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"shippingAddressId\": \"{{shippingAddressId}}\",\n  \"billingAddressId\": \"{{billingAddressId}}\",\n  \"sameAsShipping\": true,\n  \"shippingMethodId\": \"{{shippingMethodId}}\",\n  \"paymentMethod\": \"CREDIT_CARD\",\n  \"paymentDetails\": {\n    \"cardToken\": \"OK-TOKEN\",\n    \"saveCard\": false\n  },\n  \"couponCode\": \"{{couponCode}}\",\n  \"specialInstructions\": \"INVENTORY_CONFLICT\"\n}"
+        },
+        "url": "{{checkoutBaseUrl}}/api/v1/checkout/place-order"
+      }
+    },
+
+    {
+      "name": "10 Place Order (Happy)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 201', function () { pm.response.to.have.status(201); });",
+              "const json = pm.response.json();",
+              "pm.environment.set('orderId', json.orderId);",
+              "pm.test('Order status CONFIRMED', function () { pm.expect(json.status).to.eql('CONFIRMED'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{checkoutAccessToken}}" },
+          { "key": "X-Trx-Id", "value": "{{trxId}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"shippingAddressId\": \"{{shippingAddressId}}\",\n  \"billingAddressId\": \"{{billingAddressId}}\",\n  \"sameAsShipping\": true,\n  \"shippingMethodId\": \"{{shippingMethodId}}\",\n  \"paymentMethod\": \"CREDIT_CARD\",\n  \"paymentDetails\": {\n    \"cardToken\": \"OK-TOKEN\",\n    \"saveCard\": false\n  },\n  \"couponCode\": \"{{couponCode}}\",\n  \"specialInstructions\": \"happy path\"\n}"
+        },
+        "url": "{{checkoutBaseUrl}}/api/v1/checkout/place-order"
+      }
+    },
+
+    {
+      "name": "11 Validate Cart Cleared After Order (Cart Service)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 404', function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{checkoutAccessToken}}" },
+          { "key": "X-Trx-Id", "value": "{{trxId}}" }
+        ],
+        "url": "{{cartBaseUrl}}/api/v1/cart"
+      }
+    }
+  ]
+}

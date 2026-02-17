@@ -1,0 +1,410 @@
+{
+  "info": {
+    "name": "Inventory Service API - Full Scenarios",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Doc-aligned inventory scenarios: product inventory, check availability, reserve/release, and negative cases.",
+    "_postman_id": "b5a8f3cc-4a79-4f17-8b58-51b76e2c9f41"
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.variables.set('trxId', 'trx-' + Date.now() + '-' + Math.floor(Math.random()*100000));"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "userBaseUrl",
+      "value": "http://localhost:8081"
+    },
+    {
+      "key": "inventoryBaseUrl",
+      "value": "http://localhost:8087"
+    },
+    {
+      "key": "inventoryEmail",
+      "value": "inventory.integration@example.com"
+    },
+    {
+      "key": "inventoryPassword",
+      "value": "SecurePass123!"
+    },
+    {
+      "key": "inventoryAccessToken",
+      "value": ""
+    },
+    {
+      "key": "productIdA",
+      "value": "prod-tv-1"
+    },
+    {
+      "key": "productIdB",
+      "value": "prod-phone-1"
+    },
+    {
+      "key": "reservationId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01 Register Integration User (User Service)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 201 or 409', function () { pm.expect([201,409]).to.include(pm.response.code); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Trx-Id",
+            "value": "{{trxId}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{inventoryEmail}}\",\n  \"password\": \"{{inventoryPassword}}\",\n  \"firstName\": \"Inventory\",\n  \"lastName\": \"Tester\",\n  \"phoneNumber\": \"+12345678901\"\n}"
+        },
+        "url": "{{userBaseUrl}}/api/v1/users/auth/register"
+      }
+    },
+    {
+      "name": "02 Login Integration User (User Service)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+              "const json = pm.response.json();",
+              "pm.environment.set('inventoryAccessToken', json.accessToken);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Trx-Id",
+            "value": "{{trxId}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{inventoryEmail}}\",\n  \"password\": \"{{inventoryPassword}}\",\n  \"rememberMe\": false\n}"
+        },
+        "url": "{{userBaseUrl}}/api/v1/users/auth/login"
+      }
+    },
+    {
+      "name": "03 Upsert Product A Stock (Internal Setup)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Trx-Id",
+            "value": "{{trxId}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"productId\": \"{{productIdA}}\",\n  \"sku\": \"SKU-TV-1\",\n  \"warehouseId\": \"wh-1\",\n  \"totalStock\": 100,\n  \"availableStock\": 90,\n  \"soldStock\": 10\n}"
+        },
+        "url": "{{inventoryBaseUrl}}/api/v1/inventory/admin/upsert"
+      }
+    },
+    {
+      "name": "04 Upsert Product B Stock (Internal Setup)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Trx-Id",
+            "value": "{{trxId}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"productId\": \"{{productIdB}}\",\n  \"sku\": \"SKU-PHONE-1\",\n  \"warehouseId\": \"wh-1\",\n  \"totalStock\": 50,\n  \"availableStock\": 45,\n  \"soldStock\": 5\n}"
+        },
+        "url": "{{inventoryBaseUrl}}/api/v1/inventory/admin/upsert"
+      }
+    },
+    {
+      "name": "05 Get Inventory By Product",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Product matches', function () { pm.expect(pm.response.json().productId).to.eql(pm.environment.get('productIdA')); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Trx-Id",
+            "value": "{{trxId}}"
+          }
+        ],
+        "url": "{{inventoryBaseUrl}}/api/v1/inventory/products/{{productIdA}}"
+      }
+    },
+    {
+      "name": "06 Check Availability",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Array response', function () { pm.expect(Array.isArray(pm.response.json())).to.eql(true); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Trx-Id",
+            "value": "{{trxId}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"items\": [\n    {\n      \"productId\": \"{{productIdA}}\",\n      \"quantity\": 2\n    },\n    {\n      \"productId\": \"{{productIdB}}\",\n      \"quantity\": 1\n    }\n  ]\n}"
+        },
+        "url": "{{inventoryBaseUrl}}/api/v1/inventory/check-availability"
+      }
+    },
+    {
+      "name": "07 Reserve Without Auth (Negative)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 401', function () { pm.response.to.have.status(401); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Trx-Id",
+            "value": "{{trxId}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"userId\": \"{{inventoryEmail}}\",\n  \"orderId\": \"ord-demo-1\",\n  \"expiresInMinutes\": 10,\n  \"items\": [\n    {\n      \"productId\": \"{{productIdA}}\",\n      \"quantity\": 2\n    }\n  ]\n}"
+        },
+        "url": "{{inventoryBaseUrl}}/api/v1/inventory/reserve"
+      }
+    },
+    {
+      "name": "08 Reserve Stock Success",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+              "const json = pm.response.json();",
+              "pm.environment.set('reservationId', json.reservationId);",
+              "pm.test('Has reservationId', function () { pm.expect(json.reservationId).to.be.a('string'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{inventoryAccessToken}}"
+          },
+          {
+            "key": "X-Trx-Id",
+            "value": "{{trxId}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"userId\": \"{{inventoryEmail}}\",\n  \"orderId\": \"ord-demo-2\",\n  \"expiresInMinutes\": 10,\n  \"items\": [\n    {\n      \"productId\": \"{{productIdA}}\",\n      \"quantity\": 2\n    },\n    {\n      \"productId\": \"{{productIdB}}\",\n      \"quantity\": 1\n    }\n  ]\n}"
+        },
+        "url": "{{inventoryBaseUrl}}/api/v1/inventory/reserve"
+      }
+    },
+    {
+      "name": "09 Reserve Insufficient Stock (Negative)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 409', function () { pm.response.to.have.status(409); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{inventoryAccessToken}}"
+          },
+          {
+            "key": "X-Trx-Id",
+            "value": "{{trxId}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"userId\": \"{{inventoryEmail}}\",\n  \"orderId\": \"ord-demo-3\",\n  \"expiresInMinutes\": 10,\n  \"items\": [\n    {\n      \"productId\": \"{{productIdA}}\",\n      \"quantity\": 100000\n    }\n  ]\n}"
+        },
+        "url": "{{inventoryBaseUrl}}/api/v1/inventory/reserve"
+      }
+    },
+    {
+      "name": "10 Release Stock Success",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 204', function () { pm.response.to.have.status(204); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{inventoryAccessToken}}"
+          },
+          {
+            "key": "X-Trx-Id",
+            "value": "{{trxId}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reservationId\": \"{{reservationId}}\",\n  \"reason\": \"order cancelled\"\n}"
+        },
+        "url": "{{inventoryBaseUrl}}/api/v1/inventory/release"
+      }
+    },
+    {
+      "name": "11 Get Unknown Product (Negative)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 404', function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Trx-Id",
+            "value": "{{trxId}}"
+          }
+        ],
+        "url": "{{inventoryBaseUrl}}/api/v1/inventory/products/unknown-product-id"
+      }
+    }
+  ]
+}

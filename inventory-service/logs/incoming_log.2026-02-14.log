@@ -1,0 +1,179 @@
+2026-02-14 14:20:38.811 [f9bf6b8c-4285-4c56-ac88-33dae7d4922d]
+REQUEST [f9bf6b8c-4285-4c56-ac88-33dae7d4922d] POST /inventory/add
+Headers: {content-length=79, postman-token=b353df97-3d7a-46d2-91dd-a25ab39712c5, host=localhost:8080, content-type=application/json, connection=keep-alive, accept-encoding=gzip, deflate, br, user-agent=PostmanRuntime/7.51.1, accept=*/*}
+Body: {
+    "productId": "f31f855f-b3ef-4aba-90b1-8be47e8a28c4",
+    "quantity": 10
+}
+
+2026-02-14 14:20:38.812 [f9bf6b8c-4285-4c56-ac88-33dae7d4922d]
+RESPONSE [f9bf6b8c-4285-4c56-ac88-33dae7d4922d] 200 (86ms)
+Headers: {X-Transaction-ID=f9bf6b8c-4285-4c56-ac88-33dae7d4922d}
+Body: {"productId":"f31f855f-b3ef-4aba-90b1-8be47e8a28c4","warehouseId":null,"availableQuantity":10,"reservedQuantity":0,"updatedAt":"2026-02-14T14:20:38.770485","metadata":null,"version":0}
+
+2026-02-14 14:20:38.843 [12bf7bd9-b6d4-4363-8449-4b50e6d4d50e]
+REQUEST [12bf7bd9-b6d4-4363-8449-4b50e6d4d50e] POST /inventory/add
+Headers: {content-length=79, postman-token=665b1814-da8f-4dd2-a759-6a21e96d24cf, host=localhost:8080, content-type=application/json, connection=keep-alive, accept-encoding=gzip, deflate, br, user-agent=PostmanRuntime/7.51.1, accept=*/*}
+Body: {
+    "productId": "ef4aba7b-7d3c-4fe6-aa9d-7cbcdfcc96dc",
+    "quantity": 25
+}
+
+2026-02-14 14:20:38.843 [12bf7bd9-b6d4-4363-8449-4b50e6d4d50e]
+RESPONSE [12bf7bd9-b6d4-4363-8449-4b50e6d4d50e] 200 (5ms)
+Headers: {X-Transaction-ID=12bf7bd9-b6d4-4363-8449-4b50e6d4d50e}
+Body: {"productId":"ef4aba7b-7d3c-4fe6-aa9d-7cbcdfcc96dc","warehouseId":null,"availableQuantity":25,"reservedQuantity":0,"updatedAt":"2026-02-14T14:20:38.840989","metadata":null,"version":0}
+
+2026-02-14 14:20:38.872 [509896a5-2f8a-4110-9fc6-e440d580d4c1]
+REQUEST [509896a5-2f8a-4110-9fc6-e440d580d4c1] GET /inventory/f31f855f-b3ef-4aba-90b1-8be47e8a28c4
+Headers: {postman-token=9dd3745a-cb92-480b-9214-d00cb4b07626, host=localhost:8080, connection=keep-alive, accept-encoding=gzip, deflate, br, user-agent=PostmanRuntime/7.51.1, accept=*/*}
+
+
+2026-02-14 14:20:38.872 [509896a5-2f8a-4110-9fc6-e440d580d4c1]
+RESPONSE [509896a5-2f8a-4110-9fc6-e440d580d4c1] 200 (16ms)
+Headers: {X-Transaction-ID=509896a5-2f8a-4110-9fc6-e440d580d4c1}
+Body: {"productId":"f31f855f-b3ef-4aba-90b1-8be47e8a28c4","warehouseId":null,"availableQuantity":10,"reservedQuantity":0,"updatedAt":"2026-02-14T14:20:38.770485","metadata":null,"version":0}
+
+2026-02-14 14:20:38.906 [d4985e7e-21d6-4fd6-a497-d47914b56069]
+REQUEST [d4985e7e-21d6-4fd6-a497-d47914b56069] POST /inventory/reserve
+Headers: {content-length=190, postman-token=ed88503d-9f3e-4f07-97c1-bf2e1137b1fd, host=localhost:8080, content-type=application/json, connection=keep-alive, accept-encoding=gzip, deflate, br, user-agent=PostmanRuntime/7.51.1, accept=*/*}
+Body: {
+    "orderId": "b7f3cb71-5f6b-45e3-800e-9b025fdae4de",
+    "items": [
+        {
+            "productId": "f31f855f-b3ef-4aba-90b1-8be47e8a28c4",
+            "quantity": 2
+        }
+    ]
+}
+
+2026-02-14 14:20:38.906 [d4985e7e-21d6-4fd6-a497-d47914b56069]
+RESPONSE [d4985e7e-21d6-4fd6-a497-d47914b56069] 200 (21ms)
+Headers: {X-Transaction-ID=d4985e7e-21d6-4fd6-a497-d47914b56069}
+
+
+2026-02-14 14:20:38.934 [7d132d10-72df-48ea-9cf4-e38b4cf1c3fc]
+REQUEST [7d132d10-72df-48ea-9cf4-e38b4cf1c3fc] POST /inventory/confirm
+Headers: {content-length=57, postman-token=eb97866f-4291-413c-8c97-f3b44f41e31d, host=localhost:8080, content-type=application/json, connection=keep-alive, accept-encoding=gzip, deflate, br, user-agent=PostmanRuntime/7.51.1, accept=*/*}
+Body: {
+    "orderId": "b7f3cb71-5f6b-45e3-800e-9b025fdae4de"
+}
+
+2026-02-14 14:20:38.934 [7d132d10-72df-48ea-9cf4-e38b4cf1c3fc]
+RESPONSE [7d132d10-72df-48ea-9cf4-e38b4cf1c3fc] 200 (16ms)
+Headers: {X-Transaction-ID=7d132d10-72df-48ea-9cf4-e38b4cf1c3fc}
+
+
+2026-02-14 14:20:38.959 [8120d9e1-07cd-4786-b5e7-7a84b0fd4f9c]
+REQUEST [8120d9e1-07cd-4786-b5e7-7a84b0fd4f9c] POST /inventory/reserve
+Headers: {content-length=302, postman-token=87e7a36e-02ad-4069-b197-1b103b978acb, host=localhost:8080, content-type=application/json, connection=keep-alive, accept-encoding=gzip, deflate, br, user-agent=PostmanRuntime/7.51.1, accept=*/*}
+Body: {
+    "orderId": "c9dc3c9b-03bf-458d-af3a-cbb420fb0441",
+    "items": [
+        {
+            "productId": "f31f855f-b3ef-4aba-90b1-8be47e8a28c4",
+            "quantity": 1
+        },
+        {
+            "productId": "ef4aba7b-7d3c-4fe6-aa9d-7cbcdfcc96dc",
+            "quantity": 5
+        }
+    ]
+}
+
+2026-02-14 14:20:38.959 [8120d9e1-07cd-4786-b5e7-7a84b0fd4f9c]
+RESPONSE [8120d9e1-07cd-4786-b5e7-7a84b0fd4f9c] 200 (12ms)
+Headers: {X-Transaction-ID=8120d9e1-07cd-4786-b5e7-7a84b0fd4f9c}
+
+
+2026-02-14 14:20:38.986 [5447c441-f16e-4660-8279-867ebac8af5a]
+REQUEST [5447c441-f16e-4660-8279-867ebac8af5a] POST /inventory/cancel
+Headers: {content-length=57, postman-token=64fc979b-0b0b-40d4-9ba0-166fb1c0c44d, host=localhost:8080, content-type=application/json, connection=keep-alive, accept-encoding=gzip, deflate, br, user-agent=PostmanRuntime/7.51.1, accept=*/*}
+Body: {
+    "orderId": "c9dc3c9b-03bf-458d-af3a-cbb420fb0441"
+}
+
+2026-02-14 14:20:38.986 [5447c441-f16e-4660-8279-867ebac8af5a]
+RESPONSE [5447c441-f16e-4660-8279-867ebac8af5a] 200 (15ms)
+Headers: {X-Transaction-ID=5447c441-f16e-4660-8279-867ebac8af5a}
+
+
+2026-02-14 14:20:39.008 [23039daf-9663-44f1-a0bd-7b86c1a32baf]
+REQUEST [23039daf-9663-44f1-a0bd-7b86c1a32baf] POST /inventory/reserve
+Headers: {content-length=193, postman-token=d106b0a9-e983-420c-a1d0-2c97e3b4ce62, host=localhost:8080, content-type=application/json, connection=keep-alive, accept-encoding=gzip, deflate, br, user-agent=PostmanRuntime/7.51.1, accept=*/*}
+Body: {
+    "orderId": "c58a34bd-6682-496c-b383-b39bb3081f41",
+    "items": [
+        {
+            "productId": "f31f855f-b3ef-4aba-90b1-8be47e8a28c4",
+            "quantity": 9999
+        }
+    ]
+}
+
+2026-02-14 14:20:39.009 [23039daf-9663-44f1-a0bd-7b86c1a32baf]
+RESPONSE [23039daf-9663-44f1-a0bd-7b86c1a32baf] 400 (10ms)
+Headers: {X-Transaction-ID=23039daf-9663-44f1-a0bd-7b86c1a32baf}
+
+
+2026-02-14 14:20:39.031 [58260bad-e5a7-4061-9d86-2bd494bd3ff9]
+REQUEST [58260bad-e5a7-4061-9d86-2bd494bd3ff9] POST /inventory/reserve
+Headers: {content-length=305, postman-token=e813c4b5-6255-4f44-9a8f-1bbe6dac0cbc, host=localhost:8080, content-type=application/json, connection=keep-alive, accept-encoding=gzip, deflate, br, user-agent=PostmanRuntime/7.51.1, accept=*/*}
+Body: {
+    "orderId": "c960e750-44d5-4404-ad39-d6e94878a304",
+    "items": [
+        {
+            "productId": "f31f855f-b3ef-4aba-90b1-8be47e8a28c4",
+            "quantity": 1
+        },
+        {
+            "productId": "ef4aba7b-7d3c-4fe6-aa9d-7cbcdfcc96dc",
+            "quantity": 9999
+        }
+    ]
+}
+
+2026-02-14 14:20:39.031 [58260bad-e5a7-4061-9d86-2bd494bd3ff9]
+RESPONSE [58260bad-e5a7-4061-9d86-2bd494bd3ff9] 400 (10ms)
+Headers: {X-Transaction-ID=58260bad-e5a7-4061-9d86-2bd494bd3ff9}
+
+
+2026-02-14 14:20:39.055 [c5321251-c514-4758-b6b0-f5050d72d011]
+REQUEST [c5321251-c514-4758-b6b0-f5050d72d011] POST /inventory/reserve
+Headers: {content-length=190, postman-token=d0448727-78d9-40be-9d35-581b03dc1029, host=localhost:8080, content-type=application/json, connection=keep-alive, accept-encoding=gzip, deflate, br, user-agent=PostmanRuntime/7.51.1, accept=*/*}
+Body: {
+    "orderId": "b7f3cb71-5f6b-45e3-800e-9b025fdae4de",
+    "items": [
+        {
+            "productId": "f31f855f-b3ef-4aba-90b1-8be47e8a28c4",
+            "quantity": 1
+        }
+    ]
+}
+
+2026-02-14 14:20:39.055 [c5321251-c514-4758-b6b0-f5050d72d011]
+RESPONSE [c5321251-c514-4758-b6b0-f5050d72d011] 200 (13ms)
+Headers: {X-Transaction-ID=c5321251-c514-4758-b6b0-f5050d72d011}
+
+
+2026-02-14 14:20:39.070 [14088b68-d47e-447d-8fb3-7e18e93e1643]
+REQUEST [14088b68-d47e-447d-8fb3-7e18e93e1643] POST /inventory/confirm
+Headers: {content-length=57, postman-token=b787a0b8-362c-443b-8585-cbd109a3e190, host=localhost:8080, content-type=application/json, connection=keep-alive, accept-encoding=gzip, deflate, br, user-agent=PostmanRuntime/7.51.1, accept=*/*}
+Body: {
+    "orderId": "b7f3cb71-5f6b-45e3-800e-9b025fdae4de"
+}
+
+2026-02-14 14:20:39.070 [14088b68-d47e-447d-8fb3-7e18e93e1643]
+RESPONSE [14088b68-d47e-447d-8fb3-7e18e93e1643] 200 (4ms)
+Headers: {X-Transaction-ID=14088b68-d47e-447d-8fb3-7e18e93e1643}
+
+
+2026-02-14 23:43:55.561 [http-nio-8087-exec-2] INFO  - {"timestamp":"2026-02-14T23:43:55.559236+05:30","trxId":"trx-1771092835327-42910","method":"POST","path":"/api/v1/inventory/admin/upsert","query":null,"status":200,"durationMs":129,"requestHeaders":{"content-type":"application/json","x-trx-id":"trx-1771092835327-42910","user-agent":"PostmanRuntime/7.51.1","accept":"*/*","postman-token":"62d09b52-382c-4846-ada5-68ce030ebf96","host":"localhost:8087","accept-encoding":"gzip, deflate, br","connection":"keep-alive","content-length":"140","X-Trx-Id":"trx-1771092835327-42910"},"requestBody":"{\n  \"productId\": \"prod-tv-1\",\n  \"sku\": \"SKU-TV-1\",\n  \"warehouseId\": \"wh-1\",\n  \"totalStock\": 100,\n  \"availableStock\": 90,\n  \"soldStock\": 10\n}","responseHeaders":{"X-Trx-Id":"trx-1771092835327-42910","Vary":"Origin","X-Content-Type-Options":"nosniff","X-XSS-Protection":"0","Cache-Control":"no-cache, no-store, max-age=0, must-revalidate","Pragma":"no-cache","Expires":"0","X-Frame-Options":"DENY"},"responseBody":"{\"productId\":\"prod-tv-1\",\"sku\":\"SKU-TV-1\",\"totalStock\":100,\"availableStock\":90,\"reservedStock\":0,\"soldStock\":10,\"warehouseId\":\"wh-1\",\"lastRestockedAt\":\"2026-02-14T23:43:55.528282+05:30\",\"updatedAt\":\"2026-02-14T23:43:55.528282+05:30\"}"}
+2026-02-14 23:43:55.582 [http-nio-8087-exec-3] INFO  - {"timestamp":"2026-02-14T23:43:55.582795+05:30","trxId":"trx-1771092835571-46347","method":"POST","path":"/api/v1/inventory/admin/upsert","query":null,"status":200,"durationMs":6,"requestHeaders":{"content-type":"application/json","x-trx-id":"trx-1771092835571-46347","user-agent":"PostmanRuntime/7.51.1","accept":"*/*","postman-token":"eb743397-d2c0-41f2-917b-da757b7c884e","host":"localhost:8087","accept-encoding":"gzip, deflate, br","connection":"keep-alive","content-length":"144","X-Trx-Id":"trx-1771092835571-46347"},"requestBody":"{\n  \"productId\": \"prod-phone-1\",\n  \"sku\": \"SKU-PHONE-1\",\n  \"warehouseId\": \"wh-1\",\n  \"totalStock\": 50,\n  \"availableStock\": 45,\n  \"soldStock\": 5\n}","responseHeaders":{"X-Trx-Id":"trx-1771092835571-46347","Vary":"Origin","X-Content-Type-Options":"nosniff","X-XSS-Protection":"0","Cache-Control":"no-cache, no-store, max-age=0, must-revalidate","Pragma":"no-cache","Expires":"0","X-Frame-Options":"DENY"},"responseBody":"{\"productId\":\"prod-phone-1\",\"sku\":\"SKU-PHONE-1\",\"totalStock\":50,\"availableStock\":45,\"reservedStock\":0,\"soldStock\":5,\"warehouseId\":\"wh-1\",\"lastRestockedAt\":\"2026-02-14T23:43:55.579581+05:30\",\"updatedAt\":\"2026-02-14T23:43:55.579581+05:30\"}"}
+2026-02-14 23:43:55.616 [http-nio-8087-exec-4] INFO  - {"timestamp":"2026-02-14T23:43:55.616585+05:30","trxId":"trx-1771092835593-65040","method":"GET","path":"/api/v1/inventory/products/prod-tv-1","query":null,"status":200,"durationMs":20,"requestHeaders":{"x-trx-id":"trx-1771092835593-65040","user-agent":"PostmanRuntime/7.51.1","accept":"*/*","postman-token":"57ac4455-2500-4c8b-aa07-67fac116fe03","host":"localhost:8087","accept-encoding":"gzip, deflate, br","connection":"keep-alive","X-Trx-Id":"trx-1771092835593-65040"},"requestBody":"","responseHeaders":{"X-Trx-Id":"trx-1771092835593-65040","Vary":"Origin","X-Content-Type-Options":"nosniff","X-XSS-Protection":"0","Cache-Control":"no-cache, no-store, max-age=0, must-revalidate","Pragma":"no-cache","Expires":"0","X-Frame-Options":"DENY"},"responseBody":"{\"productId\":\"prod-tv-1\",\"sku\":\"SKU-TV-1\",\"totalStock\":100,\"availableStock\":90,\"reservedStock\":0,\"soldStock\":10,\"warehouseId\":\"wh-1\",\"lastRestockedAt\":\"2026-02-14T18:13:55.528282Z\",\"updatedAt\":\"2026-02-14T18:13:55.528282Z\"}"}
+2026-02-14 23:43:55.668 [http-nio-8087-exec-5] INFO  - {"timestamp":"2026-02-14T23:43:55.667776+05:30","trxId":"trx-1771092835629-33948","method":"POST","path":"/api/v1/inventory/check-availability","query":null,"status":200,"durationMs":34,"requestHeaders":{"content-type":"application/json","x-trx-id":"trx-1771092835629-33948","user-agent":"PostmanRuntime/7.51.1","accept":"*/*","postman-token":"861e7baf-e649-4991-b8d2-8a6bdfcafe25","host":"localhost:8087","accept-encoding":"gzip, deflate, br","connection":"keep-alive","content-length":"152","X-Trx-Id":"trx-1771092835629-33948"},"requestBody":"{\n  \"items\": [\n    {\n      \"productId\": \"prod-tv-1\",\n      \"quantity\": 2\n    },\n    {\n      \"productId\": \"prod-phone-1\",\n      \"quantity\": 1\n    }\n  ]\n}","responseHeaders":{"X-Trx-Id":"trx-1771092835629-33948","Vary":"Origin","X-Content-Type-Options":"nosniff","X-XSS-Protection":"0","Cache-Control":"no-cache, no-store, max-age=0, must-revalidate","Pragma":"no-cache","Expires":"0","X-Frame-Options":"DENY"},"responseBody":"[{\"productId\":\"prod-tv-1\",\"sku\":\"SKU-TV-1\",\"available\":true,\"availableQuantity\":90,\"requestedQuantity\":2},{\"productId\":\"prod-phone-1\",\"sku\":\"SKU-PHONE-1\",\"available\":true,\"availableQuantity\":45,\"requestedQuantity\":1}]"}
+2026-02-14 23:43:55.686 [http-nio-8087-exec-6] INFO  - {"timestamp":"2026-02-14T23:43:55.685868+05:30","trxId":"trx-1771092835678-95842","method":"POST","path":"/api/v1/inventory/reserve","query":null,"status":401,"durationMs":2,"requestHeaders":{"content-type":"application/json","x-trx-id":"trx-1771092835678-95842","user-agent":"PostmanRuntime/7.51.1","accept":"*/*","postman-token":"23ee4253-59ce-4922-957e-4e36a8843043","host":"localhost:8087","accept-encoding":"gzip, deflate, br","connection":"keep-alive","content-length":"186","X-Trx-Id":"trx-1771092835678-95842"},"requestBody":"","responseHeaders":{"X-Trx-Id":"trx-1771092835678-95842","Vary":"Origin","X-Content-Type-Options":"nosniff","X-XSS-Protection":"0","Cache-Control":"no-cache, no-store, max-age=0, must-revalidate","Pragma":"no-cache","Expires":"0","X-Frame-Options":"DENY"},"responseBody":"{\"timestamp\":\"2026-02-14T23:43:55.685659+05:30\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/api/v1/inventory/reserve\"}"}
+2026-02-14 23:43:55.768 [http-nio-8087-exec-7] INFO  - {"timestamp":"2026-02-14T23:43:55.768738+05:30","trxId":"trx-1771092835697-19229","method":"POST","path":"/api/v1/inventory/reserve","query":null,"status":200,"durationMs":65,"requestHeaders":{"content-type":"application/json","authorization":"Bearer eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJpbnZlbnRvcnkuaW50ZWdyYXRpb25AZXhhbXBsZS5jb20iLCJyb2xlcyI6IiIsImlhdCI6MTc3MTA5MjgzNSwiZXhwIjoxNzcxMTc5MjM1fQ.sjECNEbcofUHta3hhFV-gjAMueVT1GT155uXY48byg4X_CB3lhydBnc3u6YH6Myjog0uPpmkDWYTeHQFyhENaw","x-trx-id":"trx-1771092835697-19229","user-agent":"PostmanRuntime/7.51.1","accept":"*/*","postman-token":"643b3f63-0040-4c83-9d61-79ebf2207de1","host":"localhost:8087","accept-encoding":"gzip, deflate, br","connection":"keep-alive","content-length":"254","X-Trx-Id":"trx-1771092835697-19229"},"requestBody":"{\n  \"userId\": \"inventory.integration@example.com\",\n  \"orderId\": \"ord-demo-2\",\n  \"expiresInMinutes\": 10,\n  \"items\": [\n    {\n      \"productId\": \"prod-tv-1\",\n      \"quantity\": 2\n    },\n    {\n      \"productId\": \"prod-phone-1\",\n      \"quantity\": 1\n    }\n  ]\n}","responseHeaders":{"X-Trx-Id":"trx-1771092835697-19229","Vary":"Origin","X-Content-Type-Options":"nosniff","X-XSS-Protection":"0","Cache-Control":"no-cache, no-store, max-age=0, must-revalidate","Pragma":"no-cache","Expires":"0","X-Frame-Options":"DENY"},"responseBody":"{\"reservationId\":\"res-7adf322c-cb77-4566-adff-3bced784088f\",\"items\":[{\"productId\":\"prod-tv-1\",\"quantity\":2,\"status\":\"RESERVED\"},{\"productId\":\"prod-phone-1\",\"quantity\":1,\"status\":\"RESERVED\"}],\"expiresAt\":\"2026-02-14T23:53:55.746301+05:30\"}"}
+2026-02-14 23:43:55.793 [http-nio-8087-exec-8] INFO  - {"timestamp":"2026-02-14T23:43:55.792962+05:30","trxId":"trx-1771092835779-16773","method":"POST","path":"/api/v1/inventory/reserve","query":null,"status":409,"durationMs":9,"requestHeaders":{"content-type":"application/json","authorization":"Bearer eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJpbnZlbnRvcnkuaW50ZWdyYXRpb25AZXhhbXBsZS5jb20iLCJyb2xlcyI6IiIsImlhdCI6MTc3MTA5MjgzNSwiZXhwIjoxNzcxMTc5MjM1fQ.sjECNEbcofUHta3hhFV-gjAMueVT1GT155uXY48byg4X_CB3lhydBnc3u6YH6Myjog0uPpmkDWYTeHQFyhENaw","x-trx-id":"trx-1771092835779-16773","user-agent":"PostmanRuntime/7.51.1","accept":"*/*","postman-token":"820fc356-6504-41e3-b502-3c7c5ec0ca60","host":"localhost:8087","accept-encoding":"gzip, deflate, br","connection":"keep-alive","content-length":"191","X-Trx-Id":"trx-1771092835779-16773"},"requestBody":"{\n  \"userId\": \"inventory.integration@example.com\",\n  \"orderId\": \"ord-demo-3\",\n  \"expiresInMinutes\": 10,\n  \"items\": [\n    {\n      \"productId\": \"prod-tv-1\",\n      \"quantity\": 100000\n    }\n  ]\n}","responseHeaders":{"X-Trx-Id":"trx-1771092835779-16773","Vary":"Origin","X-Content-Type-Options":"nosniff","X-XSS-Protection":"0","Cache-Control":"no-cache, no-store, max-age=0, must-revalidate","Pragma":"no-cache","Expires":"0","X-Frame-Options":"DENY"},"responseBody":"{\"timestamp\":\"2026-02-14T23:43:55.791451+05:30\",\"status\":409,\"error\":\"Conflict\",\"message\":\"Insufficient stock for productId=prod-tv-1\",\"path\":\"/api/v1/inventory/reserve\"}"}
+2026-02-14 23:43:55.828 [http-nio-8087-exec-9] INFO  - {"timestamp":"2026-02-14T23:43:55.828593+05:30","trxId":"trx-1771092835801-97607","method":"POST","path":"/api/v1/inventory/release","query":null,"status":204,"durationMs":22,"requestHeaders":{"content-type":"application/json","authorization":"Bearer eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJpbnZlbnRvcnkuaW50ZWdyYXRpb25AZXhhbXBsZS5jb20iLCJyb2xlcyI6IiIsImlhdCI6MTc3MTA5MjgzNSwiZXhwIjoxNzcxMTc5MjM1fQ.sjECNEbcofUHta3hhFV-gjAMueVT1GT155uXY48byg4X_CB3lhydBnc3u6YH6Myjog0uPpmkDWYTeHQFyhENaw","x-trx-id":"trx-1771092835801-97607","user-agent":"PostmanRuntime/7.51.1","accept":"*/*","postman-token":"97d50e74-6121-41de-a6af-fba518a2a647","host":"localhost:8087","accept-encoding":"gzip, deflate, br","connection":"keep-alive","content-length":"96","X-Trx-Id":"trx-1771092835801-97607"},"requestBody":"{\n  \"reservationId\": \"res-7adf322c-cb77-4566-adff-3bced784088f\",\n  \"reason\": \"order cancelled\"\n}","responseHeaders":{"X-Trx-Id":"trx-1771092835801-97607","Vary":"Origin","X-Content-Type-Options":"nosniff","X-XSS-Protection":"0","Cache-Control":"no-cache, no-store, max-age=0, must-revalidate","Pragma":"no-cache","Expires":"0","X-Frame-Options":"DENY"},"responseBody":""}
+2026-02-14 23:43:55.847 [http-nio-8087-exec-10] INFO  - {"timestamp":"2026-02-14T23:43:55.847334+05:30","trxId":"trx-1771092835837-20809","method":"GET","path":"/api/v1/inventory/products/unknown-product-id","query":null,"status":404,"durationMs":4,"requestHeaders":{"x-trx-id":"trx-1771092835837-20809","user-agent":"PostmanRuntime/7.51.1","accept":"*/*","postman-token":"d3ff5d93-ba22-403e-940c-35af62bf0626","host":"localhost:8087","accept-encoding":"gzip, deflate, br","connection":"keep-alive","X-Trx-Id":"trx-1771092835837-20809"},"requestBody":"","responseHeaders":{"X-Trx-Id":"trx-1771092835837-20809","Vary":"Origin","X-Content-Type-Options":"nosniff","X-XSS-Protection":"0","Cache-Control":"no-cache, no-store, max-age=0, must-revalidate","Pragma":"no-cache","Expires":"0","X-Frame-Options":"DENY"},"responseBody":"{\"timestamp\":\"2026-02-14T23:43:55.846761+05:30\",\"status\":404,\"error\":\"Not Found\",\"message\":\"Product not found. productId=unknown-product-id\",\"path\":\"/api/v1/inventory/products/unknown-product-id\"}"}

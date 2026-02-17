@@ -1,0 +1,210 @@
+{
+  "info": {
+    "_postman_id": "77fbfd8e-b8ca-4ef9-a2be-7c8ef177f001",
+    "name": "Catalog Service - Integrated With User Service",
+    "description": "Catalog scenarios with automatic user-service auth token setup and trx-id checks.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "if (!pm.environment.get('catalogBaseUrl')) { pm.environment.set('catalogBaseUrl', 'http://localhost:8082'); }",
+          "if (!pm.environment.get('userServiceBaseUrl')) { pm.environment.set('userServiceBaseUrl', 'http://localhost:8081'); }",
+          "if (!pm.environment.get('integrationEmail')) { pm.environment.set('integrationEmail', 'catalog.integration@example.com'); }",
+          "if (!pm.environment.get('integrationPassword')) { pm.environment.set('integrationPassword', 'SecurePass123!'); }",
+          "pm.variables.set('trxId', 'trx-' + Date.now() + '-' + Math.floor(Math.random() * 100000));"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.test('X-Trx-Id header is present', function () {",
+          "  pm.expect(pm.response.headers.has('X-Trx-Id')).to.eql(true);",
+          "});"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    { "key": "catalogBaseUrl", "value": "http://localhost:8082" },
+    { "key": "userServiceBaseUrl", "value": "http://localhost:8081" },
+    { "key": "integrationEmail", "value": "catalog.integration@example.com" },
+    { "key": "integrationPassword", "value": "SecurePass123!" },
+    { "key": "catalogAccessToken", "value": "" },
+    { "key": "productId", "value": "" },
+    { "key": "categoryId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "00 Register Integration User (201/409)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 201 or 409', () => pm.expect([201,409]).to.include(pm.response.code));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Trx-Id", "value": "{{trxId}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{integrationEmail}}\",\n  \"password\": \"{{integrationPassword}}\",\n  \"firstName\": \"Catalog\",\n  \"lastName\": \"Integrator\",\n  \"phoneNumber\": \"+12345678901\"\n}"
+        },
+        "url": "{{userServiceBaseUrl}}/api/v1/users/auth/register"
+      }
+    },
+    {
+      "name": "01 Login Integration User (Get Token)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.environment.set('catalogAccessToken', json.accessToken);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Trx-Id", "value": "{{trxId}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{integrationEmail}}\",\n  \"password\": \"{{integrationPassword}}\",\n  \"rememberMe\": false\n}"
+        },
+        "url": "{{userServiceBaseUrl}}/api/v1/users/auth/login"
+      }
+    },
+    {
+      "name": "02 Get Products (Public)",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));"] } }],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "X-Trx-Id", "value": "{{trxId}}" }],
+        "url": "{{catalogBaseUrl}}/api/v1/catalog/products?page=0&size=20&sort=newest"
+      }
+    },
+    {
+      "name": "03 Search Products (Public)",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));"] } }],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "X-Trx-Id", "value": "{{trxId}}" }],
+        "url": "{{catalogBaseUrl}}/api/v1/catalog/search?q=tv&page=0&size=20"
+      }
+    },
+    {
+      "name": "04 Get Categories (Public)",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));"] } }],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "X-Trx-Id", "value": "{{trxId}}" }],
+        "url": "{{catalogBaseUrl}}/api/v1/catalog/categories"
+      }
+    },
+    {
+      "name": "05 Create Product (Protected, Authenticated)",
+      "event": [
+        { "listen": "prerequest", "script": { "type": "text/javascript", "exec": ["pm.variables.set('uniqueSku', 'SKU-' + Date.now());"] } },
+        { "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Status 201', () => pm.response.to.have.status(201));", "const json = pm.response.json();", "if (pm.response.code === 201 && json.id) { pm.environment.set('productId', json.id); } else { pm.environment.set('productId', 'invalid-product-id'); }"] } }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{catalogAccessToken}}" },
+          { "key": "X-Trx-Id", "value": "{{trxId}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"sku\": \"{{uniqueSku}}\",\n  \"name\": \"Sony Bravia 55\",\n  \"shortDescription\": \"4K Smart TV\",\n  \"longDescription\": \"4K HDR smart television\",\n  \"categoryId\": \"{{categoryId}}\",\n  \"brandId\": \"sony\",\n  \"status\": \"ACTIVE\",\n  \"attributes\": {\"size\": \"55\", \"panel\": \"OLED\"},\n  \"metadata\": {\"rating\": 4.7}\n}"
+        },
+        "url": "{{catalogBaseUrl}}/api/v1/catalog/products"
+      }
+    },
+    {
+      "name": "06 Get Product By Id",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));"] } }],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "X-Trx-Id", "value": "{{trxId}}" }],
+        "url": "{{catalogBaseUrl}}/api/v1/catalog/products/{{productId}}"
+      }
+    },
+    {
+      "name": "07 Update Product (Protected)",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));"] } }],
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{catalogAccessToken}}" },
+          { "key": "X-Trx-Id", "value": "{{trxId}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"sku\": \"{{uniqueSku}}\",\n  \"name\": \"Sony Bravia 55 Pro\",\n  \"shortDescription\": \"4K Smart TV\",\n  \"longDescription\": \"Updated model\",\n  \"categoryId\": \"{{categoryId}}\",\n  \"brandId\": \"sony\",\n  \"status\": \"ACTIVE\",\n  \"attributes\": {\"size\": \"55\", \"panel\": \"OLED\"},\n  \"metadata\": {\"rating\": 4.9}\n}"
+        },
+        "url": "{{catalogBaseUrl}}/api/v1/catalog/products/{{productId}}"
+      }
+    },
+    {
+      "name": "08 Get Products With Filters",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));"] } }],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "X-Trx-Id", "value": "{{trxId}}" }],
+        "url": "{{catalogBaseUrl}}/api/v1/catalog/products?categoryId={{categoryId}}&brandId=sony&minPrice=1&maxPrice=999999&status=ACTIVE&sort=price_desc"
+      }
+    },
+    {
+      "name": "09 Create Category (Protected)",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Status 201', () => pm.response.to.have.status(201));", "pm.environment.set('categoryId', pm.response.json().id);"] } }],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{catalogAccessToken}}" },
+          { "key": "X-Trx-Id", "value": "{{trxId}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Audio\",\n  \"slug\": \"audio\",\n  \"description\": \"Audio products\",\n  \"level\": 1,\n  \"isActive\": true\n}"
+        },
+        "url": "{{catalogBaseUrl}}/api/v1/catalog/categories"
+      }
+    },
+    {
+      "name": "10 Delete Product (Protected)",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Status 204', () => pm.response.to.have.status(204));"] } }],
+      "request": {
+        "method": "DELETE",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{catalogAccessToken}}" },
+          { "key": "X-Trx-Id", "value": "{{trxId}}" }
+        ],
+        "url": "{{catalogBaseUrl}}/api/v1/catalog/products/{{productId}}"
+      }
+    }
+  ]
+}

@@ -1,0 +1,349 @@
+{
+  "info": {
+    "name": "Cart Service API - Full Scenarios",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Covers auth setup, positive flows, and negative scenarios for cart-service endpoints."
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.variables.set('trxId', 'trx-' + Date.now() + '-' + Math.floor(Math.random()*100000));"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    { "key": "userBaseUrl", "value": "http://localhost:8081" },
+    { "key": "cartBaseUrl", "value": "http://localhost:8083" },
+    { "key": "cartEmail", "value": "cart.integration@example.com" },
+    { "key": "cartPassword", "value": "SecurePass123!" },
+    { "key": "cartAccessToken", "value": "" },
+    { "key": "cartId", "value": "" },
+    { "key": "itemId", "value": "" },
+    { "key": "missingItemId", "value": "missing-item-id" }
+  ],
+  "item": [
+    {
+      "name": "01 Register Integration User (User Service)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 201 or 409', function () { pm.expect([201,409]).to.include(pm.response.code); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Trx-Id", "value": "{{trxId}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{cartEmail}}\",\n  \"password\": \"{{cartPassword}}\",\n  \"firstName\": \"Cart\",\n  \"lastName\": \"Tester\",\n  \"phoneNumber\": \"+12345678901\"\n}"
+        },
+        "url": "{{userBaseUrl}}/api/v1/users/auth/register"
+      }
+    },
+    {
+      "name": "02 Login Integration User (User Service)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+              "const json = pm.response.json();",
+              "pm.environment.set('cartAccessToken', json.accessToken);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Trx-Id", "value": "{{trxId}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{cartEmail}}\",\n  \"password\": \"{{cartPassword}}\",\n  \"rememberMe\": false\n}"
+        },
+        "url": "{{userBaseUrl}}/api/v1/users/auth/login"
+      }
+    },
+    {
+      "name": "03 Get Cart Without Auth (Negative)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 401', function () { pm.response.to.have.status(401); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "X-Trx-Id", "value": "{{trxId}}" }
+        ],
+        "url": "{{cartBaseUrl}}/api/v1/cart"
+      }
+    },
+    {
+      "name": "04 Add Item Invalid Quantity (Negative)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 400', function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{cartAccessToken}}" },
+          { "key": "X-Trx-Id", "value": "{{trxId}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"productId\": \"prod-tv-1\",\n  \"sku\": \"SKU-TV-1\",\n  \"productName\": \"TV Model 1\",\n  \"quantity\": 0,\n  \"unitPrice\": 499.99,\n  \"currency\": \"USD\"\n}"
+        },
+        "url": "{{cartBaseUrl}}/api/v1/cart/items"
+      }
+    },
+    {
+      "name": "05 Add Item Success",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+              "const json = pm.response.json();",
+              "pm.environment.set('cartId', json.cartId);",
+              "if (json.items && json.items.length > 0) { pm.environment.set('itemId', json.items[0].itemId); }"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{cartAccessToken}}" },
+          { "key": "X-Trx-Id", "value": "{{trxId}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"productId\": \"prod-tv-1\",\n  \"sku\": \"SKU-TV-1\",\n  \"productName\": \"TV Model 1\",\n  \"quantity\": 2,\n  \"unitPrice\": 499.99,\n  \"currency\": \"USD\"\n}"
+        },
+        "url": "{{cartBaseUrl}}/api/v1/cart/items"
+      }
+    },
+    {
+      "name": "06 Get Cart Success",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{cartAccessToken}}" },
+          { "key": "X-Trx-Id", "value": "{{trxId}}" }
+        ],
+        "url": "{{cartBaseUrl}}/api/v1/cart"
+      }
+    },
+    {
+      "name": "07 Update Missing Item (Negative)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 404', function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{cartAccessToken}}" },
+          { "key": "X-Trx-Id", "value": "{{trxId}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"quantity\": 3\n}"
+        },
+        "url": "{{cartBaseUrl}}/api/v1/cart/items/{{missingItemId}}"
+      }
+    },
+    {
+      "name": "08 Update Item Success",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{cartAccessToken}}" },
+          { "key": "X-Trx-Id", "value": "{{trxId}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"quantity\": 1\n}"
+        },
+        "url": "{{cartBaseUrl}}/api/v1/cart/items/{{itemId}}"
+      }
+    },
+    {
+      "name": "09 Validate Cart Success",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Validation true', function () { pm.expect(pm.response.json().valid).to.eql(true); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{cartAccessToken}}" },
+          { "key": "X-Trx-Id", "value": "{{trxId}}" }
+        ],
+        "url": "{{cartBaseUrl}}/api/v1/cart/validate"
+      }
+    },
+    {
+      "name": "10 Remove Missing Item (Negative)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 404', function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{cartAccessToken}}" },
+          { "key": "X-Trx-Id", "value": "{{trxId}}" }
+        ],
+        "url": "{{cartBaseUrl}}/api/v1/cart/items/{{missingItemId}}"
+      }
+    },
+    {
+      "name": "11 Remove Item Success",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{cartAccessToken}}" },
+          { "key": "X-Trx-Id", "value": "{{trxId}}" }
+        ],
+        "url": "{{cartBaseUrl}}/api/v1/cart/items/{{itemId}}"
+      }
+    },
+    {
+      "name": "12 Clear Cart Success",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 204', function () { pm.response.to.have.status(204); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{cartAccessToken}}" },
+          { "key": "X-Trx-Id", "value": "{{trxId}}" }
+        ],
+        "url": "{{cartBaseUrl}}/api/v1/cart"
+      }
+    },
+    {
+      "name": "13 Get Cart After Clear (Negative)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 404', function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{cartAccessToken}}" },
+          { "key": "X-Trx-Id", "value": "{{trxId}}" }
+        ],
+        "url": "{{cartBaseUrl}}/api/v1/cart"
+      }
+    }
+  ]
+}

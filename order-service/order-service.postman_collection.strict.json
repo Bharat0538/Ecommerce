@@ -1,0 +1,393 @@
+{
+  "info": {
+    "name": "Order Service API - Full Scenarios",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Covers auth setup, happy path, and negative scenarios for order-service endpoints.",
+    "_postman_id": "f1433f6a-d216-47be-b913-640f60b53b5b"
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.variables.set('trxId', 'trx-' + Date.now() + '-' + Math.floor(Math.random()*100000));"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "userBaseUrl",
+      "value": "http://localhost:8081"
+    },
+    {
+      "key": "orderBaseUrl",
+      "value": "http://localhost:8085"
+    },
+    {
+      "key": "orderEmail",
+      "value": "order.integration@example.com"
+    },
+    {
+      "key": "orderPassword",
+      "value": "SecurePass123!"
+    },
+    {
+      "key": "orderAccessToken",
+      "value": ""
+    },
+    {
+      "key": "orderId",
+      "value": ""
+    },
+    {
+      "key": "invalidOrderId",
+      "value": "invalid-order-id"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 Register Integration User (User Service)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 201 or 409', function () { pm.expect([201,409]).to.include(pm.response.code); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Trx-Id",
+            "value": "{{trxId}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{orderEmail}}\",\n  \"password\": \"{{orderPassword}}\",\n  \"firstName\": \"Order\",\n  \"lastName\": \"Tester\",\n  \"phoneNumber\": \"+12345678901\"\n}"
+        },
+        "url": "{{userBaseUrl}}/api/v1/users/auth/register"
+      }
+    },
+    {
+      "name": "02 Login Integration User (User Service)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+              "const json = pm.response.json();",
+              "pm.environment.set('orderAccessToken', json.accessToken);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Trx-Id",
+            "value": "{{trxId}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{orderEmail}}\",\n  \"password\": \"{{orderPassword}}\",\n  \"rememberMe\": false\n}"
+        },
+        "url": "{{userBaseUrl}}/api/v1/users/auth/login"
+      }
+    },
+    {
+      "name": "03 Get Orders Without Auth (Negative)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 401', function () { pm.response.to.have.status(401); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Trx-Id",
+            "value": "{{trxId}}"
+          }
+        ],
+        "url": "{{orderBaseUrl}}/api/v1/orders"
+      }
+    },
+    {
+      "name": "04 Get Orders History Success",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+              "const json = pm.response.json();",
+              "pm.test('Content array present', function () { pm.expect(Array.isArray(json.content)).to.eql(true); });",
+              "if (json.content && json.content.length > 0) { pm.environment.set('orderId', json.content[0].orderId); }"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{orderAccessToken}}"
+          },
+          {
+            "key": "X-Trx-Id",
+            "value": "{{trxId}}"
+          }
+        ],
+        "url": "{{orderBaseUrl}}/api/v1/orders?page=0&size=20"
+      }
+    },
+    {
+      "name": "05 Get Order By Id Success",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{orderAccessToken}}"
+          },
+          {
+            "key": "X-Trx-Id",
+            "value": "{{trxId}}"
+          }
+        ],
+        "url": "{{orderBaseUrl}}/api/v1/orders/{{orderId}}"
+      }
+    },
+    {
+      "name": "06 Get Order Tracking Success",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{orderAccessToken}}"
+          },
+          {
+            "key": "X-Trx-Id",
+            "value": "{{trxId}}"
+          }
+        ],
+        "url": "{{orderBaseUrl}}/api/v1/orders/{{orderId}}/tracking"
+      }
+    },
+    {
+      "name": "07 Cancel Order Success",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Status changed to CANCELLED', function () { pm.expect(pm.response.json().status).to.eql('CANCELLED'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{orderAccessToken}}"
+          },
+          {
+            "key": "X-Trx-Id",
+            "value": "{{trxId}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reason\": \"Changed my mind\",\n  \"additionalNotes\": \"Postman negative/positive scenario\"\n}"
+        },
+        "url": "{{orderBaseUrl}}/api/v1/orders/{{orderId}}/cancel"
+      }
+    },
+    {
+      "name": "08 Cancel Already Cancelled Order (Negative)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 400', function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{orderAccessToken}}"
+          },
+          {
+            "key": "X-Trx-Id",
+            "value": "{{trxId}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reason\": \"Duplicate cancel\"\n}"
+        },
+        "url": "{{orderBaseUrl}}/api/v1/orders/{{orderId}}/cancel"
+      }
+    },
+    {
+      "name": "09 Cancel Order Invalid Request (Negative)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 400', function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{orderAccessToken}}"
+          },
+          {
+            "key": "X-Trx-Id",
+            "value": "{{trxId}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reason\": \"\"\n}"
+        },
+        "url": "{{orderBaseUrl}}/api/v1/orders/{{orderId}}/cancel"
+      }
+    },
+    {
+      "name": "10 Get Invalid Order Id (Negative)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 404', function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{orderAccessToken}}"
+          },
+          {
+            "key": "X-Trx-Id",
+            "value": "{{trxId}}"
+          }
+        ],
+        "url": "{{orderBaseUrl}}/api/v1/orders/{{invalidOrderId}}"
+      }
+    },
+    {
+      "name": "11 Get Orders Filtered By Status",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{orderAccessToken}}"
+          },
+          {
+            "key": "X-Trx-Id",
+            "value": "{{trxId}}"
+          }
+        ],
+        "url": "{{orderBaseUrl}}/api/v1/orders?page=0&size=20&status=CANCELLED"
+      }
+    }
+  ]
+}

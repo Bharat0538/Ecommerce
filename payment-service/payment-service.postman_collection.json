@@ -1,0 +1,363 @@
+{
+  "info": {
+    "name": "Payment Service API - Full Scenarios",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Covers auth setup, payment success/failure, refund success/failure, and lookup scenarios for payment-service."
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.variables.set('trxId', 'trx-' + Date.now() + '-' + Math.floor(Math.random()*100000));"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    { "key": "userBaseUrl", "value": "http://localhost:8081" },
+    { "key": "orderBaseUrl", "value": "http://localhost:8085" },
+    { "key": "paymentBaseUrl", "value": "http://localhost:8086" },
+    { "key": "paymentEmail", "value": "payment.integration@example.com" },
+    { "key": "paymentPassword", "value": "SecurePass123!" },
+    { "key": "paymentAccessToken", "value": "" },
+    { "key": "orderId", "value": "" },
+    { "key": "transactionId", "value": "" },
+    { "key": "refundId", "value": "" },
+    { "key": "invalidTransactionId", "value": "invalid-transaction-id" },
+    { "key": "invalidRefundId", "value": "invalid-refund-id" }
+  ],
+  "item": [
+    {
+      "name": "01 Register Integration User (User Service)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 201 or 409', function () { pm.expect([201,409]).to.include(pm.response.code); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Trx-Id", "value": "{{trxId}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{paymentEmail}}\",\n  \"password\": \"{{paymentPassword}}\",\n  \"firstName\": \"Payment\",\n  \"lastName\": \"Tester\",\n  \"phoneNumber\": \"+12345678901\"\n}"
+        },
+        "url": "{{userBaseUrl}}/api/v1/users/auth/register"
+      }
+    },
+    {
+      "name": "02 Login Integration User (User Service)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+              "const json = pm.response.json();",
+              "pm.environment.set('paymentAccessToken', json.accessToken);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Trx-Id", "value": "{{trxId}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{paymentEmail}}\",\n  \"password\": \"{{paymentPassword}}\",\n  \"rememberMe\": false\n}"
+        },
+        "url": "{{userBaseUrl}}/api/v1/users/auth/login"
+      }
+    },
+    {
+      "name": "03 Prepare Order Id (Order Service)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+              "const json = pm.response.json();",
+              "pm.test('Order content exists', function () { pm.expect(json.content && json.content.length > 0).to.eql(true); });",
+              "pm.environment.set('orderId', json.content[0].orderId);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{paymentAccessToken}}" },
+          { "key": "X-Trx-Id", "value": "{{trxId}}" }
+        ],
+        "url": "{{orderBaseUrl}}/api/v1/orders?page=0&size=20"
+      }
+    },
+    {
+      "name": "04 Process Payment Without Auth (Negative)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 401', function () { pm.response.to.have.status(401); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Trx-Id", "value": "{{trxId}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"orderId\": \"{{orderId}}\",\n  \"amount\": 898.59,\n  \"currency\": \"USD\",\n  \"paymentMethod\": \"CREDIT_CARD\",\n  \"paymentDetails\": {\n    \"cardToken\": \"OK-TOKEN\"\n  }\n}"
+        },
+        "url": "{{paymentBaseUrl}}/api/v1/payments/process"
+      }
+    },
+    {
+      "name": "05 Process Payment Failed (Negative)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 400', function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{paymentAccessToken}}" },
+          { "key": "X-Trx-Id", "value": "{{trxId}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"orderId\": \"{{orderId}}\",\n  \"amount\": 898.59,\n  \"currency\": \"USD\",\n  \"paymentMethod\": \"CREDIT_CARD\",\n  \"paymentDetails\": {\n    \"cardToken\": \"FAIL\"\n  }\n}"
+        },
+        "url": "{{paymentBaseUrl}}/api/v1/payments/process"
+      }
+    },
+    {
+      "name": "06 Process Payment Success",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+              "const json = pm.response.json();",
+              "pm.environment.set('transactionId', json.transactionId);",
+              "pm.test('Transaction success', function () { pm.expect(json.status).to.eql('SUCCESS'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{paymentAccessToken}}" },
+          { "key": "X-Trx-Id", "value": "{{trxId}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"orderId\": \"{{orderId}}\",\n  \"amount\": 898.59,\n  \"currency\": \"USD\",\n  \"paymentMethod\": \"CREDIT_CARD\",\n  \"paymentDetails\": {\n    \"cardToken\": \"OK-TOKEN\",\n    \"saveCard\": false\n  }\n}"
+        },
+        "url": "{{paymentBaseUrl}}/api/v1/payments/process"
+      }
+    },
+    {
+      "name": "07 Get Transaction Success",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{paymentAccessToken}}" },
+          { "key": "X-Trx-Id", "value": "{{trxId}}" }
+        ],
+        "url": "{{paymentBaseUrl}}/api/v1/payments/transactions/{{transactionId}}"
+      }
+    },
+    {
+      "name": "08 Get Transactions By Order",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Array response', function () { pm.expect(Array.isArray(pm.response.json())).to.eql(true); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{paymentAccessToken}}" },
+          { "key": "X-Trx-Id", "value": "{{trxId}}" }
+        ],
+        "url": "{{paymentBaseUrl}}/api/v1/payments/orders/{{orderId}}/transactions"
+      }
+    },
+    {
+      "name": "09 Refund Invalid Amount (Negative)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 400', function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{paymentAccessToken}}" },
+          { "key": "X-Trx-Id", "value": "{{trxId}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"orderId\": \"{{orderId}}\",\n  \"transactionId\": \"{{transactionId}}\",\n  \"refundAmount\": 9999.99,\n  \"reason\": \"CUSTOMER_REQUEST\",\n  \"notes\": \"too high amount\"\n}"
+        },
+        "url": "{{paymentBaseUrl}}/api/v1/payments/refunds"
+      }
+    },
+    {
+      "name": "10 Refund Success",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+              "const json = pm.response.json();",
+              "pm.environment.set('refundId', json.refundId);",
+              "pm.test('Refund completed', function () { pm.expect(json.status).to.eql('COMPLETED'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{paymentAccessToken}}" },
+          { "key": "X-Trx-Id", "value": "{{trxId}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"orderId\": \"{{orderId}}\",\n  \"transactionId\": \"{{transactionId}}\",\n  \"refundAmount\": 100.00,\n  \"reason\": \"CUSTOMER_REQUEST\",\n  \"notes\": \"partial refund test\"\n}"
+        },
+        "url": "{{paymentBaseUrl}}/api/v1/payments/refunds"
+      }
+    },
+    {
+      "name": "11 Get Refund Success",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{paymentAccessToken}}" },
+          { "key": "X-Trx-Id", "value": "{{trxId}}" }
+        ],
+        "url": "{{paymentBaseUrl}}/api/v1/payments/refunds/{{refundId}}"
+      }
+    },
+    {
+      "name": "12 Get Invalid Transaction (Negative)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 404', function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{paymentAccessToken}}" },
+          { "key": "X-Trx-Id", "value": "{{trxId}}" }
+        ],
+        "url": "{{paymentBaseUrl}}/api/v1/payments/transactions/{{invalidTransactionId}}"
+      }
+    },
+    {
+      "name": "13 Get Invalid Refund (Negative)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 404', function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{paymentAccessToken}}" },
+          { "key": "X-Trx-Id", "value": "{{trxId}}" }
+        ],
+        "url": "{{paymentBaseUrl}}/api/v1/payments/refunds/{{invalidRefundId}}"
+      }
+    }
+  ]
+}

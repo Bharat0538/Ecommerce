@@ -1,0 +1,59 @@
+{
+    "id": "bdd52e18-3d9f-43fb-bf39-1056c59db222",
+    "tenantId": "a1b2c3d4-e5f6-7890-1234-567890abcdef",
+    "sellerId": "b2c3d4e5-f6a7-8901-2345-67890abcdef1",
+    "sku": "SKU-12345",
+    "name": "Sample Product",
+    "shortDescription": "This is a short description.",
+    "longDescription": "This is a longer description of the sample product.",
+    "categoryId": "c3d4e5f6-a7b8-9012-3456-7890abcdef12",
+    "status": "DRAFT",
+    "version": 0,
+    "attributes": {
+        "color": "Red",
+        "size": "M"
+    },
+    "media": [
+        {
+            "url": "http://example.com/image1.jpg",
+            "type": "image"
+        }
+    ],
+    "metadata": {
+        "key1": "value1",
+        "key2": "value2"
+    },
+    "createdAt": "2026-02-14T11:13:27.889196+05:30",
+    "updatedAt": "2026-02-14T11:13:27.88922+05:30"
+}
+
+,
+
+{
+    "id": "78a788dd-8cf6-4d17-8089-2a260a04797d",
+    "tenantId": "a1b2c3d4-e5f6-7890-1234-567890abcdef",
+    "sellerId": "02c37824-8fa4-4eba-ab1a-70e7a0cf741d",
+    "sku": "SKU-67890",
+    "name": "Another Sample Product",
+    "shortDescription": "This is another short description.",
+    "longDescription": "This is a longer description of another sample product.",
+    "categoryId": "c3d4e5f6-a7b8-9012-3456-7890abcdef12",
+    "status": "DRAFT",
+    "version": 0,
+    "attributes": {
+        "color": "Blue",
+        "size": "L"
+    },
+    "media": [
+        {
+            "url": "http://example.com/image2.jpg",
+            "type": "image"
+        }
+    ],
+    "metadata": {
+        "key3": "value3",
+        "key4": "value4"
+    },
+    "createdAt": "2026-02-14T11:17:37.72092+05:30",
+    "updatedAt": "2026-02-14T11:17:37.721038+05:30"
+}
